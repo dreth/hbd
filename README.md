@@ -143,7 +143,7 @@ HBD can report errors, performance traces and logs to [GlitchTip](https://glitch
 | `SENTRY_DSN` | Go API | container runtime |
 | `NEXT_PUBLIC_SENTRY_DSN` | browser and Next.js server | image build arg |
 | `SENTRY_ENVIRONMENT` | both (defaults to `ENVIRONMENT`/`NODE_ENV`) | runtime and build arg |
-| `SENTRY_RELEASE` | both (CI sets it to the deployed commit) | runtime and build arg |
+| `SENTRY_RELEASE` | both (the server's pull deploy sets it to the deployed commit) | runtime and build arg |
 | `SENTRY_TRACES_SAMPLE_RATE` | both, `0` to `1`, default `0.2` | runtime and build arg |
 
 The two DSNs can point at one project or at separate frontend and API projects. With Compose, pass the build args and runtime variables like this:

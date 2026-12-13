@@ -1,10 +1,12 @@
-name: Build and deploy HBD
+name: Verify HBD
 on:
   push:
     branches: [main]
   pull_request:
 permissions:
   contents: read
+# The server pulls deploys itself (every few minutes, only commits whose verify job passed).
+# No self-hosted runner: a public repo must never run fork code on the server.
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -17,24 +19,3 @@ jobs:
           set -eu
           docker build -f local.Dockerfile -t hbd-verify:local .
           docker build -f prod.Dockerfile -t hbd-verify:production .
-  deploy-server:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: verify
-    runs-on: self-hosted
-    concurrency:
-      group: hbd-production
-      cancel-in-progress: false
-    steps:
-      - name: Deploy the verified main commit
-        env:
-          HBD_DEPLOY_DIRECTORY: ${{ secrets.SERVER_DIR }}
-          HBD_EXPECTED_COMMIT: ${{ github.sha }}
-          # Read by the server's Compose file (if wired) to tag GlitchTip events with the deployed commit.
-          SENTRY_RELEASE: ${{ github.sha }}
-        run: |
-          set -eu
-          cd "$HBD_DEPLOY_DIRECTORY"
-          git fetch origin main
-          test "$(git rev-parse origin/main)" = "$HBD_EXPECTED_COMMIT"
-          git merge --ff-only "$HBD_EXPECTED_COMMIT"
-          docker compose up -d --no-deps --build hbd
